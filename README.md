@@ -88,34 +88,55 @@ Run with DStream:
 dstream run counter-to-console
 ```
 
-## 🐳 Container Usage
+## 🐳 OCI Artifact Usage
 
-Pull and run containerized providers:
+Providers are distributed as OCI artifacts (not Docker containers) via GitHub Container Registry:
 
 ```bash
-# Pull containers
-docker pull ghcr.io/katasec/counter-input-provider:latest
-docker pull ghcr.io/katasec/console-output-provider:latest
+# List available versions
+./version.ps1 list
 
-# Test containers
-echo '{"interval": 1000, "max_count": 3}' | docker run --rm -i ghcr.io/katasec/counter-input-provider:latest
+# Pull and inspect OCI artifacts using ORAS
+oras pull ghcr.io/katasec/dstream-counter-input-provider:v0.1.0
+oras pull ghcr.io/katasec/dstream-console-output-provider:v0.1.0
 ```
 
-Use with DStream (container mode):
+Use with DStream:
 ```hcl
 task "oci-demo" {
   type = "providers"
   
   input {
-    provider_image = "ghcr.io/katasec/counter-input-provider:v0.1.0"
+    provider_ref = "ghcr.io/katasec/dstream-counter-input-provider:v0.1.0"
     config = { interval = 1000, max_count = 5 }
   }
   
   output {
-    provider_image = "ghcr.io/katasec/console-output-provider:v0.1.0" 
+    provider_ref = "ghcr.io/katasec/dstream-console-output-provider:v0.1.0" 
     config = { outputFormat = "simple" }
   }
 }
+```
+
+## 🏷️ Semantic Versioning
+
+Providers follow semantic versioning (like Terraform and Pulumi):
+
+```bash
+# List current versions
+./version.ps1
+
+# Create new versions
+./version.ps1 patch   # v0.1.0 → v0.1.1 (bug fixes)
+./version.ps1 minor   # v0.1.0 → v0.2.0 (new features) 
+./version.ps1 major   # v0.1.0 → v1.0.0 (breaking changes)
+
+# Create custom version
+./version.ps1 create v2.1.0
+
+# Release both providers with single command
+./release.ps1 patch                    # Auto-increment patch version
+./release.ps1 -Tag v1.2.3             # Explicit version
 ```
 
 ## 📁 Project Structure
